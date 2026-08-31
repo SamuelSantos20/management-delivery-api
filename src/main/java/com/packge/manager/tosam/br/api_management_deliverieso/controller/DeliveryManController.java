@@ -41,7 +41,7 @@ public class DeliveryManController implements GenericController{
 
         deliveryManService.save(entity);
 
-        var location = gerarHandlerURILocation(deliveryManDTO.id());
+        var location = gerarHandlerURILocation(entity.getId());
 
         return ResponseEntity.created(location).build();
 
@@ -58,6 +58,10 @@ public class DeliveryManController implements GenericController{
     public ResponseEntity<Object> update(@PathVariable("id") String id , @RequestBody @Valid DeliveryManDTO deliveryManDTO) {
 
         Optional<DeliveryMan> deliveryManOptional = deliveryManService.GetDetails(UUID.fromString(id));
+
+        if (deliveryManOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
 
         var deliveryMan = deliveryManOptional.get();
 

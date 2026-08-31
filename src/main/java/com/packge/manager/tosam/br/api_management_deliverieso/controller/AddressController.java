@@ -118,7 +118,11 @@ public class AddressController implements GenericController {
 
         UUID uuid = UUID.fromString(id);
 
-        Optional<Address> addressOptional = Optional.ofNullable(addressService.GetDetails(uuid).orElseGet(() -> null));
+        Optional<Address> addressOptional = addressService.GetDetails(uuid);
+
+        if (addressOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
 
         Address address = addressOptional.get();
 
@@ -148,7 +152,7 @@ public class AddressController implements GenericController {
 
         UUID uuid = UUID.fromString(id);
 
-        Optional<Address> address = Optional.ofNullable(addressService.GetDetails(uuid).orElseGet(() -> null));
+        Optional<Address> address = addressService.GetDetails(uuid);
 
         if (address.isEmpty()) {
 

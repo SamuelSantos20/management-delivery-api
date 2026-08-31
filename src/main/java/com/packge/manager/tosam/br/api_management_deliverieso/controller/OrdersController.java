@@ -89,6 +89,10 @@ public class OrdersController implements GenericController {
 
         Optional<Orders> orders = ordersService.GetDetails(uuid);
 
+        if (orders.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
         var order = orders.get();
 
         order.setOrderStatus(ordersDTO.orderStatus());

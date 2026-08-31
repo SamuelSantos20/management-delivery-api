@@ -22,7 +22,9 @@ public class User {
     @Column(name = "password", length = 200, unique = false, updatable = true, nullable = false)
     private String password;
 
-    @Column(name = "accessType", columnDefinition = "varchar []", nullable = false, unique = false, updatable = true)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_access_type", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "access_type", nullable = false)
     private List<String> accessType;
 
     @Column(name = "username")

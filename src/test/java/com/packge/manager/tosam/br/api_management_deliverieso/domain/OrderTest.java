@@ -11,7 +11,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.test.context.ActiveProfiles;
+
 @SpringBootTest
+@ActiveProfiles("test")
 class OrderTest {
 
     @Autowired
@@ -22,16 +25,10 @@ class OrderTest {
 
     @Test
     void saveTest(){
-
-        var customer_id = "e9229687-94cb-4acf-bafe-698946a1183f";
-        Optional<Customer> customer = customerService.GetDetails(UUID.fromString(customer_id));
+        Customer customer = createCustomer("55566677788", "21955555555");
+        customerService.save(customer);
 
         Orders orders = new Orders();
-
-        List<Customer> customers = new ArrayList<>();
-
-        customers.add(customer.get());
-
         Address address = new Address();
         address.setCity("Nova York");
         address.setComplement("Casa 1");
@@ -39,67 +36,94 @@ class OrderTest {
         address.setNeighborhood("California");
         address.setNumber(123);
         address.setAddressType(AddressType.DELIVERY_ORIGIN);
-        address.setCustomers(customers);
 
-        orders.setCustomer(customer.get());
+        orders.setCustomer(customer);
         orders.setWeight(7.0);
         orders.setOrderStatus(OrderStatus.IN_ROAD);
         orders.setOrigin(address);
 
         ordersService.save(orders);
-
-
     }
 
     @Test
     void GetDetailsTest(){
+        Customer customer = createCustomer("66677788899", "21966666666");
+        customerService.save(customer);
 
-        var id = "8485644e-7198-469c-be72-34ba2a71e7cc";
+        Orders orders = createOrder(customer);
+        ordersService.save(orders);
 
-        Optional<Orders> orders = Optional.ofNullable(ordersService.GetDetails(UUID.fromString(id)).orElseGet(()->null));
+        Optional<Orders> found = ordersService.GetDetails(orders.getId());
 
         List<Orders> ordersList = new ArrayList<>();
-
-        ordersList.add(orders.get());
-
+        ordersList.add(found.get());
         ordersList.forEach(System.out::println);
-
     }
-
 
     @Test
     void Update(){
-       var id = "d7e84d5b-1d1b-40c6-9052-20e64708973f";
+        Customer customer = createCustomer("77788899900", "21977777777");
+        customerService.save(customer);
 
-        Optional<Orders> ordersOptional = Optional.ofNullable(ordersService.GetDetails(UUID.fromString(id)).orElseGet(() -> null));
+        Orders orders = createOrder(customer);
+        ordersService.save(orders);
+
+        Optional<Orders> ordersOptional = ordersService.GetDetails(orders.getId());
 
         Address address = ordersOptional.get().getOrigin();
-
         address.setCity("Boston");
 
-        Orders orders = ordersOptional.get();
+        Orders ord = ordersOptional.get();
+        ord.setOrderStatus(OrderStatus.DELIVERED);
+        ord.setOrigin(address);
 
-        orders.setOrderStatus(OrderStatus.DELIVERED);
-
-        orders.setOrigin(address);
-
-        ordersService.Update(orders);
-
+        ordersService.Update(ord);
     }
-
 
     @Test
     void DeleteTest(){
+        Customer customer = createCustomer("88899900011", "21988888888");
+        customerService.save(customer);
 
-        var id = "d7e84d5b-1d1b-40c6-9052-20e64708973f";
+        Orders orders = createOrder(customer);
+        ordersService.save(orders);
 
+        ordersService.Delete(orders.getId());
+    }
 
-        UUID uuid = UUID.fromString(id);
+    private Customer createCustomer(String cpf, String tel) {
+        Customer customer = new Customer();
+        customer.setName("Order Customer");
+        customer.setCpf(cpf);
+        customer.setTelephone(tel);
 
-        ordersService.Delete(uuid);
+        Address address = new Address();
+        address.setCity("City");
+        address.setComplement("Comp");
+        address.setStreet("Street");
+        address.setNeighborhood("Neigh");
+        address.setAddressType(AddressType.CUSTOMER_LOCATION);
+        address.setNumber(100);
 
+        customer.setAddress(address);
+        return customer;
+    }
 
+    private Orders createOrder(Customer customer) {
+        Orders orders = new Orders();
+        Address address = new Address();
+        address.setCity("Nova York");
+        address.setComplement("Casa 1");
+        address.setStreet("street 2");
+        address.setNeighborhood("California");
+        address.setNumber(123);
+        address.setAddressType(AddressType.DELIVERY_ORIGIN);
 
+        orders.setCustomer(customer);
+        orders.setWeight(7.0);
+        orders.setOrderStatus(OrderStatus.IN_ROAD);
+        orders.setOrigin(address);
+        return orders;
     }
 
 

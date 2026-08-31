@@ -89,13 +89,17 @@ public class CustomerController implements GenericController {
 
         Optional<Customer> customerOptional = customerService.GetDetails(uuid);
 
-        Optional<Customer> customer = Optional.of(customerOptional.get());
+        if (customerOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
 
-        customer.get().setName(customerDTO.name());
-        customer.get().setCpf(customerDTO.cpf());
-        customer.get().setTelephone(customerDTO.telephone());
+        Customer customer = customerOptional.get();
 
-        customerService.Update(customer.orElse(null));
+        customer.setName(customerDTO.name());
+        customer.setCpf(customerDTO.cpf());
+        customer.setTelephone(customerDTO.telephone());
+
+        customerService.Update(customer);
 
         return ResponseEntity.noContent().build();
 
@@ -119,7 +123,7 @@ public class CustomerController implements GenericController {
 
         if (customer.isEmpty()) {
 
-            ResponseEntity.notFound().build();
+            return ResponseEntity.notFound().build();
 
         }
 

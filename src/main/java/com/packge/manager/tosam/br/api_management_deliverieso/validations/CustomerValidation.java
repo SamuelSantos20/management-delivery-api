@@ -37,7 +37,7 @@ public class CustomerValidation {
 
         if (customer.getId() == null) {
 
-            optionalCustomer.isPresent();
+            return optionalCustomer.isPresent();
         }
 
 
