@@ -28,12 +28,12 @@ public class DeliveryManValidation {
 
         Optional<DeliveryMan> deliveryMan1 = deliveryManRepository.findByCpf(deliveryMan.getCpf());
 
-        if (deliveryMan.getId() == null){
+        if (deliveryMan.getId() == null) {
 
             return deliveryMan1.isPresent();
         }
 
-        return deliveryMan1.map( DeliveryMan :: getId).stream().anyMatch( id -> !id.equals(deliveryMan.getId()));
+        return deliveryMan1.isPresent() && !deliveryMan.getId().equals(deliveryMan1.get().getId());
 
 
     }
