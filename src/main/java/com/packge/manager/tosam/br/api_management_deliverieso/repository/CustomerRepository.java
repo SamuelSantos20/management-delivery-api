@@ -13,4 +13,6 @@ import java.util.UUID;
 public interface CustomerRepository extends JpaRepository<Customer , UUID> {
     Optional<Customer> findByCpf(String cpf);
 
+    @Query("SELECT c FROM Customer c LEFT JOIN FETCH c.address WHERE c.id = :id")
+    Optional<Customer> findByIdWithAddress(@Param("id") UUID id);
 }

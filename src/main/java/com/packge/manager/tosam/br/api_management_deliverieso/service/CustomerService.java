@@ -65,11 +65,14 @@ public class CustomerService {
             throw new OperationNotPermitted("Não é possível excluir o cliente, pois há pedidos associados " +
                     "aos endereços.");
         }
-        Optional<Customer> customer = customerRepository.findById(customerId);
+        Optional<Customer> customer = customerRepository.findByIdWithAddress(customerId);
 
-        addressRepository.delete(customer.get().getAddress());
-
-        customerRepository.deleteById(customer.get().getId());
+        if (customer.isPresent()) {
+            if (customer.get().getAddress() != null) {
+                addressRepository.delete(customer.get().getAddress());
+            }
+            customerRepository.deleteById(customer.get().getId());
+        }
     }
 
 
