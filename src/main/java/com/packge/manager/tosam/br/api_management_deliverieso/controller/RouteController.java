@@ -88,6 +88,10 @@ public class RouteController implements GenericController {
 
         Optional<Route> routeOptional = routeService.GetDetails(uuid);
 
+        if (routeOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
         Route route = routeOptional.get();
 
         route.setStatusRoute(routeDTO.statusRoute());

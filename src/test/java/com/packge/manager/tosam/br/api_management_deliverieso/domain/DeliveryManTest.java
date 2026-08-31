@@ -10,7 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.test.context.ActiveProfiles;
+
 @SpringBootTest
+@ActiveProfiles("test")
 class DeliveryManTest {
 
     @Autowired
@@ -33,9 +36,14 @@ class DeliveryManTest {
 
     @Test
     void GetDetailsTest(){
-        var id = "cbfdfa6a-81d6-4348-ab8e-8b8a1bd62ee4";
+        DeliveryMan dm = new DeliveryMan();
+        dm.setName("Test DeliveryMan Get");
+        dm.setStatusDeliveryMan(StatusDeliveryMan.ACTIVE);
+        dm.setCpf("11111111111");
+        dm.setTelephone("21911111111");
+        deliveryManService.save(dm);
 
-        var delivery = deliveryManService.GetDetails(UUID.fromString(id));
+        var delivery = deliveryManService.GetDetails(dm.getId());
 
         List<DeliveryMan> deliveryMEN = new ArrayList<>();
 
@@ -47,15 +55,18 @@ class DeliveryManTest {
 
     @Test
     void UpdateTest(){
-        var id = "cbfdfa6a-81d6-4348-ab8e-8b8a1bd62ee4";
+        DeliveryMan dm = new DeliveryMan();
+        dm.setName("Test DeliveryMan Update");
+        dm.setStatusDeliveryMan(StatusDeliveryMan.ACTIVE);
+        dm.setCpf("22222222222");
+        dm.setTelephone("21922222222");
+        deliveryManService.save(dm);
 
-        var delivery = deliveryManService.GetDetails(UUID.fromString(id));
+        var delivery = deliveryManService.GetDetails(dm.getId());
 
         delivery.get().setStatusDeliveryMan(StatusDeliveryMan.INACTIVE);
 
         deliveryManService.save(delivery.get());
-
-
 
     }
 

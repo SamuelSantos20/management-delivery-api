@@ -10,7 +10,10 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.springframework.test.context.ActiveProfiles;
+
 @SpringBootTest
+@ActiveProfiles("test")
 class AddressTest {
 
     @Autowired
@@ -18,17 +21,19 @@ class AddressTest {
 
     @Test
     void Delete(){
+        Address address = new Address();
+        address.setCity("Test City");
+        address.setStreet("Test Street");
+        address.setNeighborhood("Test Neighborhood");
+        address.setComplement("Test Complement");
+        address.setNumber(100);
+        address.setAddressType(AddressType.DELIVERY_ORIGIN);
+        addressService.save(address);
 
-        var id = "0e24c744-c490-47fc-a60f-4b5846575d47";
-
-        UUID uuid = UUID.fromString(id);
-
-        Optional<Address> addressOptional = Optional.ofNullable(addressService.GetDetails(uuid).orElseGet(() -> null));
-
+        Optional<Address> addressOptional = addressService.GetDetails(address.getId());
+        assertTrue(addressOptional.isPresent());
 
         addressService.Delete(addressOptional.get());
-
-
     }
 
 }

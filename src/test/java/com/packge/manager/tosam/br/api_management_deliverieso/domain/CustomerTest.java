@@ -12,7 +12,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.test.context.ActiveProfiles;
+
 @SpringBootTest
+@ActiveProfiles("test")
 class CustomerTest {
 
     @Autowired
@@ -55,12 +58,12 @@ class CustomerTest {
 
     @Test
     void GetDetailsTest() {
+        Customer customer = createDummyCustomer("11122233344", "21999999999");
+        customerService.save(customer);
 
-        var id = "e9229687-94cb-4acf-bafe-698946a1183f";
+        Optional<Customer> found = customerService.GetDetails(customer.getId());
 
-        Optional<Customer> customer = Optional.ofNullable(customerService.GetDetails(UUID.fromString(id)).orElseGet(() -> null));
-
-        var dto = customerMapper.toDTO(customer.get());
+        var dto = customerMapper.toDTO(found.get());
 
         List<CustomerDTO> customerDTOS = new ArrayList<>();
         customerDTOS.add(dto);
@@ -71,32 +74,44 @@ class CustomerTest {
 
     @Test
     void UpdateTest() {
+        Customer customer = createDummyCustomer("22233344455", "21888888888");
+        customerService.save(customer);
 
-        var id = "e9229687-94cb-4acf-bafe-698946a1183f";
+        Optional<Customer> customerOpt = customerService.GetDetails(customer.getId());
 
-        Optional<Customer> customer = customerService.GetDetails(UUID.fromString(id));
-
-        Address address = customer.get().getAddress();
+        Address address = customerOpt.get().getAddress();
 
         address.setCity("Nova Iguaçu");
 
-        List<Address> addresses = new ArrayList<>();
+        customerOpt.get().setAddress(address);
 
-        addresses.add(address);
-
-        customer.get().setAddress(address);
-
-        customerService.save(customer.get());
+        customerService.save(customerOpt.get());
     }
 
     @Test
     void Delete() {
-        var id = "e9229687-94cb-4acf-bafe-698946a1183f";
-        UUID uuid = UUID.fromString(id);
+        Customer customer = createDummyCustomer("33344455566", "21777777777");
+        customerService.save(customer);
 
-        customerService.Delete(uuid);
+        customerService.Delete(customer.getId());
+    }
 
+    private Customer createDummyCustomer(String cpf, String tel) {
+        Customer customer = new Customer();
+        customer.setName("Fabricio Bruno");
+        customer.setCpf(cpf);
+        customer.setTelephone(tel);
 
+        Address address = new Address();
+        address.setCity("Nova York");
+        address.setComplement("US");
+        address.setStreet("street 1");
+        address.setNeighborhood("Brooklin");
+        address.setAddressType(AddressType.CUSTOMER_LOCATION);
+        address.setNumber(123);
+
+        customer.setAddress(address);
+        return customer;
     }
 
 

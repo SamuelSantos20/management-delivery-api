@@ -9,7 +9,10 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.springframework.test.context.ActiveProfiles;
+
 @SpringBootTest
+@ActiveProfiles("test")
 class ClientTest {
 
     @Autowired
@@ -17,13 +20,16 @@ class ClientTest {
 
     @Test
     void GetClientId() {
-        var clientId = "client1";
+        Client c = new Client();
+        c.setClientId("client1");
+        c.setClientSecrete("secret1");
+        c.setRedirectURI("http://localhost:8080");
+        c.setScope("read");
+        clientService.save(c);
 
-        Optional<Client> client = clientService.GetByClientId(clientId);
-
+        Optional<Client> client = clientService.GetByClientId("client1");
+        assertTrue(client.isPresent());
         System.out.println(client.get());
-
-
     }
 
 }
