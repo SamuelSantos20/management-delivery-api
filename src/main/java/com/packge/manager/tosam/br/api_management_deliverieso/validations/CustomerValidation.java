@@ -20,8 +20,6 @@ public class CustomerValidation {
 
     public void validate(Customer customer) {
 
-        Optional<Customer> customerOptional = Optional.ofNullable(customerRepository.findByCpf(customer.getCpf()).orElseGet(() -> null));
-
         if (existsRegistration(customer)) {
 
             throw new DuplicateRecordException("O CPF digitado já se encontra cadastrado no sistema.");
@@ -32,16 +30,9 @@ public class CustomerValidation {
 
     private boolean existsRegistration(Customer customer) {
 
-
         Optional<Customer> optionalCustomer = customerRepository.findByCpf(customer.getCpf());
 
-        if (customer.getId() == null) {
-
-            optionalCustomer.isPresent();
-        }
-
-
-        return optionalCustomer.map(Customer :: getId).stream().anyMatch( id ->!id.equals(customer.getId()));
+        return optionalCustomer.map(found -> !found.getId().equals(customer.getId())).orElse(false);
 
     }
 
